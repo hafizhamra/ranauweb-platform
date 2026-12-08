@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo Sabah Tourism Directory</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Arial, sans-serif; color: #18302a;
+      background: #f3f6f3;
+    }
+    header {
+      background: #123d32; color: white; padding: 42px 20px;
+      text-align: center;
+    }
+    header small { color: #b9d9c8; letter-spacing: 2px; font-weight: bold; }
+    header h1 { margin: 12px 0; font-size: clamp(30px, 6vw, 48px); }
+    header p { max-width: 620px; margin: auto; line-height: 1.6; color: #e1eee7; }
+    main { max-width: 1050px; margin: auto; padding: 28px 18px 50px; }
+    .tools {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px;
+    }
+    input, select {
+      flex: 1; min-width: 200px; padding: 14px; border: 1px solid #cbd8d0;
+      border-radius: 10px; font-size: 16px; background: white;
+    }
+    h2 { margin: 10px 0 18px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: white; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 4px 16px #173d3212; border: 1px solid #e2eae4;
+    }
+    .photo {
+      min-height: 125px; display: grid; place-items: center;
+      font-size: 46px; background: linear-gradient(135deg, #d9eadc, #b9d4c5);
+    }
+    .content { padding: 17px; }
+    .tag {
+      display: inline-block; background: #e8f2eb; color: #276047;
+      border-radius: 20px; padding: 5px 9px; font-size: 12px; font-weight: bold;
+    }
+    .content h3 { margin: 12px 0 7px; }
+    .content p { color: #61716a; line-height: 1.5; font-size: 14px; min-height: 42px; }
+    button {
+      border: 0; background: #176348; color: white; padding: 11px 14px;
+      border-radius: 8px; font-size: 14px; cursor: pointer;
+    }
+    button:hover { background: #104b36; }
+    #message { color: #64756c; margin: 18px 0; }
+    footer { text-align: center; padding: 22px; color: #708078; font-size: 13px; }
+    .note { background: #fff7df; border: 1px solid #f0dfa9; padding: 12px 14px;
+      border-radius: 10px; margin: 0 0 22px; color: #69551b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <small>DEMO PLATFORM</small>
+    <h1>Discover Sabah</h1>
+    <p>Temui penginapan, pengembaraan dan pengalaman komuniti yang menarik di seluruh Sabah.</p>
+  </header>
+
+  <main>
+    <div class="note">Ini ialah data contoh untuk latihan sahaja — bukan senarai pengusaha sebenar.</div>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Cari pengusaha atau lokasi...">
+      <select id="category">
+        <option value="">Semua kategori</option>
+        <option value="Accommodation">Penginapan</option>
+        <option value="Adventure">Pengembaraan</option>
+        <option value="Community">Pelancongan Komuniti</option>
+        <option value="Agro">Agro Pelancongan</option>
+      </select>
+    </div>
+
+    <h2>Terokai Pengalaman</h2>
+    <div id="listings" class="grid"></div>
+    <p id="message"></p>
+  </main>
+
+  <footer>Demo pembelajaran • Sabah Tourism Directory</footer>
+
+  <script>
+    // Data contoh. Nanti data ini boleh datang daripada database.
+    const businesses = [
+      { name: "Kinabalu View Lodge", location: "Kundasang", category: "Accommodation", label: "Penginapan", icon: "🏡", description: "Penginapan dengan suasana alam semula jadi." },
+      { name: "Borneo Trail Adventure", location: "Ranau", category: "Adventure", label: "Pengembaraan", icon: "🥾", description: "Aktiviti trekking dan penerokaan alam." },
+      { name: "Sungai Community Experience", location: "Kota Belud", category: "Community", label: "Pelancongan Komuniti", icon: "🌿", description: "Kenali kehidupan dan pengalaman komuniti tempatan." },
+      { name: "Highland Agro Farm", location: "Kundasang", category: "Agro", label: "Agro Pelancongan", icon: "🍓", description: "Lawatan ladang dan pengalaman pertanian." },
+      { name: "Coastal Nature Camp", location: "Kudat", category: "Adventure", label: "Pengembaraan", icon: "⛺", description: "Pengalaman berkhemah dekat alam semula jadi." },
+      { name: "Mountain Homestay Demo", location: "Tambunan", category: "Accommodation", label: "Penginapan", icon: "🌄", description: "Contoh penginapan berasaskan komuniti." }
+    ];
+
+    const listings = document.getElementById("listings");
+    const search = document.getElementById("search");
+    const category = document.getElementById("category");
+    const message = document.getElementById("message");
+
+    function showBusinesses() {
+      const keyword = search.value.toLowerCase();
+      const selectedCategory = category.value;
+
+      const filtered = businesses.filter(item => {
+        const matchesText = (item.name + " " + item.location).toLowerCase().includes(keyword);
+        const matchesCategory = !selectedCategory || item.category === selectedCategory;
+        return matchesText && matchesCategory;
+      });
+
+      listings.innerHTML = filtered.map(item => `
+        <article class="card">
+          <div class="photo">${item.icon}</div>
+          <div class="content">
+            <span class="tag">${item.label}</span>
+            <h3>${item.name}</h3>
+            <strong>📍 ${item.location}</strong>
+            <p>${item.description}</p>
+            <button onclick="showDetails('${item.name}', '${item.location}')">Lihat maklumat</button>
+          </div>
+        </article>
+      `).join("");
+
+      message.textContent = filtered.length
+        ? `${filtered.length} pengusaha contoh ditemui.`
+        : "Tiada hasil ditemui. Cuba kata kunci atau kategori lain.";
+    }
+
+    function showDetails(name, location) {
+      alert("Profil demo: " + name + "\nLokasi: " + location + "\n\nDalam sistem sebenar, butang ini akan membuka halaman profil pengusaha.");
+    }
+
+    search.addEventListener("input", showBusinesses);
+    category.addEventListener("change", showBusinesses);
+    showBusinesses();
+  </script>
+</body>
+</html>
